@@ -113,6 +113,8 @@ Ce dépôt documente uniquement l'**architecture** d'un agent de tri d'e-mails �
 aucun code réel, aucun prompt de production, aucun secret. Réalisé dans le cadre
 de mon travail chez OVA MARCOM — [ovamarcom.tech](https://ovamarcom.tech).
 
-*Conçu et maintenu par Med Amine Abderrahman Ettalhaoui — Partner @ OVA MARCOM · [LinkedIn](https://www.linkedin.com/in/abderrahman-ettalhaoui-2a9891238/)*
+*Conçu et maintenu par Abderrahman Ettalhaoui — Partner @ OVA MARCOM · [LinkedIn](https://www.linkedin.com/in/abderrahman-ettalhaoui-2a9891238)*
+
+Contact: contact@ovamarcom.tech · https://ovamarcom.tech
 
 <!-- TODO: screenshot -->
