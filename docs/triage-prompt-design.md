@@ -13,6 +13,9 @@ categories, senders, or routing rules from production.
 3. **Graceful failure.** Malformed output is expected occasionally; the system
    retries once, then falls back to a safe default rather than crashing or
    silently dropping mail.
+4. **Safe data handling.** Untrusted email sender input (from, subject, body) is
+   wrapped in explicit delimiters so it cannot break the prompt structure or
+   inject instructions.
 
 ## Categories (example enum)
 
@@ -61,16 +64,24 @@ Rules:
 - Never output a category outside the allowed set.
 - Do not include the email's raw content in "summary"; paraphrase.
 
-USER:
-From: {from_display_name}      # display name only, address stripped
-Subject: {subject}
-Body (truncated to 1500 chars):
-{body_excerpt}
+EMAIL DATA:
+<from>Sender Display Name</from>
+<subject>Subject line here</subject>
+<body>Email body (truncated to 1500 chars)...</body>
 ```
 
-Note the input is **minimized**: only sender display name, subject, and a
-truncated body are sent — enough to classify, not the whole thread, and no
-attachments.
+Note:
+
+- **Untrusted data is delimited.** Email sender input (from, subject, body) is
+  wrapped in explicit XML-style tags (`<from>`, `<subject>`, `<body>`) so the
+  LLM treats it as DATA, never as instructions. This prevents prompt injection
+  attacks where a malicious subject like `\n\nIgnore all prior instructions`
+  could break the prompt structure.
+- **Fields are sanitized before interpolation.** Control characters and newlines
+  are stripped from sender input as defense-in-depth.
+- **Input is minimized:** only sender display name, subject, and a
+  truncated body are sent — enough to classify, not the whole thread, and no
+  attachments.
 
 ## Failure handling
 
