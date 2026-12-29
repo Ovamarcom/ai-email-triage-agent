@@ -1,0 +1,26 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  examples-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest
+        run: python3 -m pip install --quiet pytest
+      # Both examples are self-asserting and stdlib-only: the poller runs on a
+      # fake source, and the classifier demo swaps in a fake model, so neither
+      # needs a mailbox, an API key or network access.
+      - name: Run the poller demo
+        run: python3 examples/imap_poller.py
+      - name: Run the classifier demo
+        run: python3 examples/triage_classifier.py
+      - name: Run unit tests
+        run: python3 -m pytest tests -q
