@@ -145,3 +145,16 @@ def test_classify_falls_back_after_two_bad_responses():
 def test_fallback_keeps_the_subject_and_handles_an_empty_one():
     assert tc.safe_fallback(_email())["summary"].startswith("ALERT")
     assert tc.safe_fallback(tc.Email("x", "", "body"))["summary"] == "(no subject)"
+
+
+# --- model_name -------------------------------------------------------------
+
+def test_model_name_defaults_to_the_documented_model(monkeypatch):
+    monkeypatch.delenv("TRIAGE_MODEL", raising=False)
+    assert tc.model_name() == "claude-haiku-4-5"
+
+
+def test_model_name_reads_the_environment(monkeypatch):
+    # .env.example documents TRIAGE_MODEL; the example must honour it.
+    monkeypatch.setenv("TRIAGE_MODEL", "claude-sonnet-4-5")
+    assert tc.model_name() == "claude-sonnet-4-5"

@@ -4,6 +4,8 @@ from __future__ import annotations
 import pathlib
 import sys
 
+import pytest
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "examples"))
 
@@ -66,3 +68,20 @@ def test_imap_config_reads_environment(monkeypatch):
     assert cfg["host"] == "imap.example.org"
     assert cfg["port"] == 1993
     assert cfg["user"] == "agent@example.org"
+
+
+def test_poll_interval_defaults_to_sixty_seconds(monkeypatch):
+    monkeypatch.delenv("POLL_INTERVAL_SECONDS", raising=False)
+    assert poller.poll_interval_seconds() == 60
+
+
+def test_poll_interval_reads_the_environment(monkeypatch):
+    # .env.example documents POLL_INTERVAL_SECONDS; the example must honour it.
+    monkeypatch.setenv("POLL_INTERVAL_SECONDS", "15")
+    assert poller.poll_interval_seconds() == 15
+
+
+def test_poll_interval_rejects_a_non_numeric_value(monkeypatch):
+    monkeypatch.setenv("POLL_INTERVAL_SECONDS", "soon")
+    with pytest.raises(ValueError):
+        poller.poll_interval_seconds()
