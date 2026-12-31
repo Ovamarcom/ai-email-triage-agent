@@ -43,6 +43,11 @@ def imap_config() -> dict:
     }
 
 
+def poll_interval_seconds() -> int:
+    """Poll interval from POLL_INTERVAL_SECONDS (documented in .env.example)."""
+    return int(os.environ.get("POLL_INTERVAL_SECONDS", "60"))
+
+
 def poll_once(fetch_headers, store: SeenStore) -> list[dict]:
     """Return only the messages not seen before, marking them as seen.
 
@@ -62,11 +67,13 @@ def poll_once(fetch_headers, store: SeenStore) -> list[dict]:
 
 
 # --- A real poll loop would look like this (not run in the demo) -------------
-def poll_loop(interval_seconds: int = 60) -> None:  # pragma: no cover
+def poll_loop(interval_seconds: int | None = None) -> None:  # pragma: no cover
     import imaplib
     import time
     from email.parser import BytesHeaderParser
 
+    if interval_seconds is None:
+        interval_seconds = poll_interval_seconds()
     cfg = imap_config()
     store = SeenStore()
     while True:

@@ -24,6 +24,15 @@ ALLOWED = {"urgent", "action", "informational", "automated", "spam"}
 MODEL = "claude-haiku-4-5"
 
 
+def model_name() -> str:
+    """Model to call: TRIAGE_MODEL from the environment, else the default.
+
+    .env.example documents TRIAGE_MODEL; reading it here keeps the example and
+    the documented configuration in step.
+    """
+    return os.environ.get("TRIAGE_MODEL", MODEL)
+
+
 @dataclass
 class Email:
     from_name: str
@@ -130,7 +139,7 @@ def anthropic_call_model(prompt: str) -> str:  # pragma: no cover - needs key + 
 
     client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
     resp = client.messages.create(
-        model=MODEL,
+        model=model_name(),
         max_tokens=300,
         messages=[{"role": "user", "content": prompt}],
     )
